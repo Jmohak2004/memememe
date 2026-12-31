@@ -1,4 +1,5 @@
-import { Link, NavLink, Route, Routes } from "react-router-dom";
+import { useEffect } from "react";
+import { Link, NavLink, Route, Routes, useLocation } from "react-router-dom";
 import { ConnectButton } from "@rainbow-me/rainbowkit";
 import Home from "./pages/Home";
 import Create from "./pages/Create";
@@ -17,10 +18,18 @@ const TICKS = [
   "🎁 10% OF SUPPLY RESERVED FOR SUBSCRIBERS", "💸 EARLY FLIPPERS PAY THE CREW", "🌉 LIVE ON ETH SEPOLIA + BASE SEPOLIA",
 ];
 
+/** Jump back to the top of the page when the route changes. */
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
+  return null;
+}
+
 export default function App() {
   const cls = ({ isActive }: { isActive: boolean }) => (isActive ? "on" : "");
   return (
     <>
+      <ScrollToTop />
       <Stars />
       <header className="nav">
         <Link to="/" className="logo"><Crewmate size={34} color="#ef4444" /><span className="t">CreatorCoin</span></Link>
