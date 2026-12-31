@@ -4,6 +4,9 @@ import { Crewmate } from "./Crewmate";
 export class ErrorBoundary extends Component<{ children: ReactNode }, { err?: Error }> {
   state: { err?: Error } = {};
   static getDerivedStateFromError(err: Error) { return { err }; }
+  componentDidCatch(err: Error, info: { componentStack?: string | null }) {
+    console.error("UI error:", err, info.componentStack);
+  }
   render() {
     if (!this.state.err) return this.props.children;
     return (
