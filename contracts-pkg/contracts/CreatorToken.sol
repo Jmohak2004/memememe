@@ -120,6 +120,16 @@ contract CreatorToken is ERC20, ReentrancyGuard {
         return vTok0 - vTok;
     }
 
+    /// @notice Curve tokens still available to buy.
+    function tokensRemaining() external view returns (uint256) {
+        return curveSupply - tokensSold();
+    }
+
+    /// @notice Share of the curve already sold, in basis points (0 to 10,000).
+    function curveProgressBps() external view returns (uint256) {
+        return (tokensSold() * BPS) / curveSupply;
+    }
+
     /// @notice Price of 1 whole token in wei (marginal).
     function spotPrice() external view returns (uint256) {
         return (vEth * 1e18) / vTok;

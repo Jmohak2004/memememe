@@ -19,6 +19,15 @@ describe("edge cases", () => {
     expect(await t.creatorFees()).to.equal(fee - (fee * 2000n) / 10000n); // 40% + unclaimable 40% holder share
     expect(await t.totalDividendsDistributed()).to.equal(0);
   });
+  it("reports remaining tokens and curve progress", async () => {
+    const { t, a } = await setup();
+    expect(await t.tokensRemaining()).to.equal(await t.curveSupply());
+    expect(await t.curveProgressBps()).to.equal(0);
+    await t.connect(a).buy(0, { value: ethers.parseEther("1") });
+    const sold = await t.tokensSold();
+    expect(await t.tokensRemaining()).to.equal((await t.curveSupply()) - sold);
+    expect(await t.curveProgressBps()).to.equal((sold * 10000n) / (await t.curveSupply()));
+  });
   it("zero-value buy and zero-token sell revert", async () => {
     const { t, a } = await setup();
     await expect(t.connect(a).buy(0, { value: 0 })).to.be.revertedWithCustomError(t, "ZeroAmount");
