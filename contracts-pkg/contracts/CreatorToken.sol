@@ -34,6 +34,7 @@ contract CreatorToken is ERC20, ReentrancyGuard {
     uint16 public constant PROTOCOL_SHARE = 2000;
     uint16 public constant MAX_EARLY_SELL_PENALTY_BPS = 1000; // 10%
     uint256 public constant PENALTY_WINDOW = 24 hours;
+    uint256 public constant MAX_METADATA_URI_LENGTH = 512;
 
     // ---- curve state
     uint256 public vEth;
@@ -80,6 +81,7 @@ contract CreatorToken is ERC20, ReentrancyGuard {
     error AlreadyClaimed();
     error AirdropCapExceeded();
     error TransferFailed();
+    error MetadataTooLong();
 
     constructor(
         string memory name_,
@@ -328,6 +330,7 @@ contract CreatorToken is ERC20, ReentrancyGuard {
 
     function setMetadataURI(string calldata uri) external {
         if (msg.sender != creator) revert NotCreator();
+        if (bytes(uri).length > MAX_METADATA_URI_LENGTH) revert MetadataTooLong();
         metadataURI = uri;
         emit MetadataUpdated(uri);
     }

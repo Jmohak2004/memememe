@@ -51,6 +51,13 @@ describe("edge cases", () => {
     await t.connect(creator).claimVested();
     expect(await t.earlySellPenaltyBps(creator.address)).to.be.gt(900);
   });
+  it("metadata URI has a length cap", async () => {
+    const { t, creator, a } = await setup();
+    await expect(t.connect(a).setMetadataURI("x")).to.be.revertedWithCustomError(t, "NotCreator");
+    await expect(t.connect(creator).setMetadataURI("x".repeat(513))).to.be.revertedWithCustomError(t, "MetadataTooLong");
+    await t.connect(creator).setMetadataURI("ipfs://ok");
+    expect(await t.metadataURI()).to.equal("ipfs://ok");
+  });
   it("rejects a zero airdrop root", async () => {
     const { t, creator } = await setup();
     await expect(t.connect(creator).setAirdropRoot(ethers.ZeroHash)).to.be.revertedWithCustomError(t, "ZeroRoot");
