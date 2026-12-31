@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useParams } from "react-router-dom";
 import { useAccount, usePublicClient, useReadContract, useReadContracts, useWriteContract } from "wagmi";
-import { isAddress, parseEther, zeroHash } from "viem";
+import { formatUnits, isAddress, parseEther, zeroHash } from "viem";
 import { StandardMerkleTree } from "@openzeppelin/merkle-tree";
 import { tokenAbi } from "../lib/abi";
 import { fmtEth, fmtPct, fmtTok, short } from "../lib/format";
@@ -173,7 +173,7 @@ function TokenView({ chainId, token }: { chainId: number; token: `0x${string}` }
           <div className="tabs"><button className={`buy ${tab === "buy" ? "on" : ""}`} onClick={() => setTab("buy")}>🟢 Buy</button><button className={`sell ${tab === "sell" ? "on" : ""}`} onClick={() => setTab("sell")}>🔴 Sell</button></div>
           <label>{tab === "buy" ? "How much ETH?" : `How many ${symbol ?? "tokens"}?`}<input value={amt} inputMode="decimal" onChange={(e) => setAmt(e.target.value)} placeholder="0.0" /></label>
           {quick && <div className="quick">{quick.map((q) => <button key={q} onClick={() => setAmt(q)}>{q} Ξ</button>)}</div>}
-          {tab === "sell" && bal > 0n && <div className="quick">{[25, 50, 100].map((p) => <button key={p} onClick={() => setAmt((Number(bal) / 1e18 * p / 100).toString())}>{p}%</button>)}</div>}
+          {tab === "sell" && bal > 0n && <div className="quick">{[25, 50, 100].map((p) => <button key={p} onClick={() => setAmt(formatUnits((bal * BigInt(p)) / 100n, 18))}>{p}%</button>)}</div>}
           {tab === "buy" && qBuy && <div className="quote">You get ≈ <b>{fmtTok((qBuy as any)[0])} {symbol}</b><br />Fee {fmtEth((qBuy as any)[2])} Ξ → <b>40% paid to all holders</b></div>}
           {tab === "sell" && qSell && <div className="quote">You get ≈ <b>{fmtEth((qSell as any)[0])} Ξ</b><br />Fee {fmtEth((qSell as any)[1])} Ξ · early-sell tax {fmtEth((qSell as any)[2])} Ξ → shared with the crew</div>}
           {tab === "sell" && penalty > 0n && <p className="warn">⏳ Early-sell tax is {fmtPct(Number(penalty) / 100)} now. It melts to 0 within 24h of your last buy.</p>}
