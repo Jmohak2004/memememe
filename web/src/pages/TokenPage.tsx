@@ -34,6 +34,7 @@ function TokenView({ chainId, token }: { chainId: number; token: `0x${string}` }
   const [tab, setTab] = useState<"buy" | "sell">("buy");
   const [amt, setAmt] = useState("");
   const [msg, setMsg] = useState("");
+  const [busy, setBusy] = useState(false);
   const [boom, setBoom] = useState(0);
   const [csv, setCsv] = useState("");
 
@@ -58,12 +59,14 @@ function TokenView({ chainId, token }: { chainId: number; token: `0x${string}` }
   const { data: qSell } = useReadContract({ ...c, functionName: "quoteSell", args: [who, input], query: { enabled: tab === "sell" && input > 0n } });
 
   async function run(fn: () => Promise<`0x${string}`>, celebrate = false) {
-    setMsg("Confirm in your wallet…");
+    if (busy) return;
+    setBusy(true); setMsg("Confirm in your wallet…");
     try {
       const h = await fn(); setMsg("Waiting for the chain…");
       await pc!.waitForTransactionReceipt({ hash: h });
       setMsg("Done ✓"); if (celebrate) setBoom(Date.now()); refetch(); setTimeout(() => setMsg(""), 3000);
     } catch (e: any) { setMsg(e?.shortMessage || e?.message || "failed"); }
+    finally { setBusy(false); }
   }
   const w = (functionName: any, args: any[] = [], value?: bigint) => () => writeContractAsync({ ...c, functionName, args, value } as any);
   const trade = () => tab === "buy"
@@ -111,6 +114,8 @@ function TokenView({ chainId, token }: { chainId: number; token: `0x${string}` }
   const share = supply && bal ? Number((bal * 100000n) / supply) / 1000 : 0; // % of supply
   const level = bal > 0n ? Math.min(99, 1 + Math.floor(Math.sqrt(share * 20))) : 0;
   const quick = tab === "buy" ? ["0.01", "0.05", "0.1", "0.5"] : null;
+  // Do not send a trade while the on-chain quote is still loading, otherwise slippage is 0.
+  const quoteReady = input > 0n && (tab === "buy" ? !!qBuy : !!qSell);
 
   return (
     <div className="two">
@@ -177,7 +182,7 @@ function TokenView({ chainId, token }: { chainId: number; token: `0x${string}` }
           {tab === "buy" && qBuy && <div className="quote">You get ≈ <b>{fmtTok((qBuy as any)[0])} {symbol}</b><br />Fee {fmtEth((qBuy as any)[2])} Ξ → <b>40% paid to all holders</b></div>}
           {tab === "sell" && qSell && <div className="quote">You get ≈ <b>{fmtEth((qSell as any)[0])} Ξ</b><br />Fee {fmtEth((qSell as any)[1])} Ξ · early-sell tax {fmtEth((qSell as any)[2])} Ξ → shared with the crew</div>}
           {tab === "sell" && penalty > 0n && <p className="warn">⏳ Early-sell tax is {fmtPct(Number(penalty) / 100)} now. It melts to 0 within 24h of your last buy.</p>}
-          <button className={`btn xl ${tab === "sell" ? "red" : ""}`} style={{ width: "100%", marginTop: 8 }} disabled={!me || input === 0n} onClick={trade}>{me ? (tab === "buy" ? "BUY!" : "SELL") : "Connect wallet"}</button>
+          <button className={`btn xl ${tab === "sell" ? "red" : ""}`} style={{ width: "100%", marginTop: 8 }} disabled={!me || input === 0n || busy || !quoteReady} onClick={trade}>{!me ? "Connect wallet" : busy ? "…" : input > 0n && !quoteReady ? "Loading quote…" : tab === "buy" ? "BUY!" : "SELL"}</button>
         </section>
 
         {me && (
