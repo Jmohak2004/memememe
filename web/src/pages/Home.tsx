@@ -39,7 +39,7 @@ function useCoins(tokens: `0x${string}`[], chainId: number): Coin[] {
         { ...c, functionName: "totalDividendsDistributed" }, { ...c, functionName: "tokensSold" }, { ...c, functionName: "curveSupply" },
       ] as const;
     }),
-    query: { enabled: tokens.length > 0 },
+    query: { enabled: tokens.length > 0, refetchInterval: 15000 },
   });
   return tokens.map((address, idx) => {
     const r = (j: number) => data?.[idx * 6 + j]?.result as any;
@@ -77,9 +77,9 @@ const STEPS = [
 export default function Home() {
   const chainId = useChainId();
   const factory = FACTORIES[chainId];
-  const { data: len } = useReadContract({ address: factory, abi: factoryAbi, functionName: "allTokensLength", chainId, query: { enabled: !!factory } });
+  const { data: len } = useReadContract({ address: factory, abi: factoryAbi, functionName: "allTokensLength", chainId, query: { enabled: !!factory, refetchInterval: 15000 } });
   const n = Number(len ?? 0n);
-  const { data: list } = useReadContract({ address: factory, abi: factoryAbi, functionName: "getTokens", args: [BigInt(Math.max(0, n - 24)), 24n], chainId, query: { enabled: !!factory && n > 0 } });
+  const { data: list } = useReadContract({ address: factory, abi: factoryAbi, functionName: "getTokens", args: [BigInt(Math.max(0, n - 24)), 24n], chainId, query: { enabled: !!factory && n > 0, refetchInterval: 15000 } });
   const coins = useCoins((list ?? []) as `0x${string}`[], chainId);
   const [q, setQ] = useState("");
   const [sort, setSort] = useState<SortKey>("new");
