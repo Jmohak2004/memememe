@@ -1,8 +1,15 @@
 name: CI
-on: [push, pull_request]
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   contracts:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults: { run: { working-directory: contracts-pkg } }
     steps:
       - uses: actions/checkout@v4
@@ -12,6 +19,7 @@ jobs:
       - run: npx hardhat test
   web:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults: { run: { working-directory: web } }
     steps:
       - uses: actions/checkout@v4
