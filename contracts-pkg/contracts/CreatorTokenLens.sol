@@ -24,6 +24,9 @@ contract CreatorTokenLens {
         bytes32 airdropRoot;
         uint256 airdropClaimed;
         uint256 airdropAllocation;
+        uint256 vestDuration;
+        uint256 tokensRemaining;
+        uint256 curveProgressBps;
     }
 
     struct FactoryInfo {
@@ -73,6 +76,9 @@ contract CreatorTokenLens {
         i.airdropRoot = t.airdropRoot();
         i.airdropClaimed = t.airdropClaimed();
         i.airdropAllocation = t.airdropAllocation();
+        i.vestDuration = t.vestDuration();
+        i.tokensRemaining = t.tokensRemaining();
+        i.curveProgressBps = t.curveProgressBps();
     }
 
     function userInfo(address token, address user) public view returns (UserInfo memory u) {

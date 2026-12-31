@@ -27,6 +27,9 @@ describe("CreatorTokenLens extras", () => {
     expect(infos.length).to.equal(1);
     expect(infos[0].symbol).to.equal("LENS");
     expect(infos[0].token).to.equal(first);
+    expect(infos[0].vestDuration).to.equal(7 * 86400);
+    expect(infos[0].tokensRemaining).to.equal(await (await ethers.getContractAt("CreatorToken", first)).curveSupply());
+    expect(infos[0].curveProgressBps).to.equal(0);
     expect(missing).to.match(/^0x[0-9a-fA-F]{40}$/);
   });
 });
