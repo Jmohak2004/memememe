@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useParams } from "react-router-dom";
 import { useAccount, usePublicClient, useReadContract, useReadContracts, useWriteContract } from "wagmi";
-import { parseEther, zeroHash } from "viem";
+import { isAddress, parseEther, zeroHash } from "viem";
 import { StandardMerkleTree } from "@openzeppelin/merkle-tree";
 import { tokenAbi } from "../lib/abi";
 import { fmtEth, fmtPct, fmtTok, short } from "../lib/format";
@@ -13,13 +13,19 @@ import { useHolders } from "../lib/useHolders";
 import { ipfsUpload } from "../lib/ipfs";
 import { CopyChip } from "../components/CopyChip";
 import { StarButton } from "../components/StarButton";
+import NotFound from "./NotFound";
 
 const ZERO = "0x0000000000000000000000000000000000000000";
 
 export default function TokenPage() {
   const { chainId: cid, address } = useParams();
   const chainId = Number(cid);
-  const token = address as `0x${string}`;
+  // Bad URLs should show the 404 page instead of firing reads at an invalid address.
+  if (!Number.isInteger(chainId) || chainId <= 0 || !address || !isAddress(address)) return <NotFound />;
+  return <TokenView key={`${chainId}:${address}`} chainId={chainId} token={address as `0x${string}`} />;
+}
+
+function TokenView({ chainId, token }: { chainId: number; token: `0x${string}` }) {
   const { address: me } = useAccount();
   const pc = usePublicClient({ chainId });
   const { writeContractAsync } = useWriteContract();
@@ -65,8 +71,16 @@ export default function TokenPage() {
     : run(w("sell", [input, (((qSell as any)?.[0] ?? 0n) * 99n) / 100n]));
 
   async function publishAirdrop() {
-    const rows = csv.trim().split("\n").map((l) => l.split(",").map((s) => s.trim())).filter((x) => x.length === 2).map(([a, v]) => [a, parseEther(v).toString()]);
-    if (!rows.length) return setMsg("Add lines like 0xabc…,1000");
+    const lines = csv.trim().split("\n").map((l) => l.trim()).filter(Boolean);
+    const parsed: [string, string][] = [];
+    for (const [i, line] of lines.entries()) {
+      const parts = line.split(",").map((s) => s.trim());
+      if (parts.length !== 2 || !isAddress(parts[0]) || !/^\d*\.?\d+$/.test(parts[1]) || Number(parts[1]) <= 0)
+        return setMsg(`Line ${i + 1} is not "0xaddress,amount"`);
+      parsed.push([parts[0], parts[1]]);
+    }
+    if (!parsed.length) return setMsg("Add lines like 0xabc…,1000");
+    const rows = parsed.map(([a, v]) => [a, parseEther(v).toString()]);
     const tree = StandardMerkleTree.of(rows, ["address", "uint256"]);
     const dump = JSON.stringify(tree.dump());
     localStorage.setItem(`airdrop:${chainId}:${token}`, dump);
@@ -77,16 +91,20 @@ export default function TokenPage() {
     setMsg(cid ? `Airdrop live! List pinned: ipfs://${cid}` : "Airdrop live! (IPFS key missing — list saved in this browser only)");
   }
   async function claimAirdrop() {
-    let raw = localStorage.getItem(`airdrop:${chainId}:${token}`);
-    if (!raw) {
-      const cidIn = prompt("Paste the creator's airdrop link (ipfs://…) or tree JSON");
-      if (!cidIn) return;
-      raw = cidIn.startsWith("ipfs://") ? await fetch(`https://ipfs.io/ipfs/${cidIn.slice(7)}`).then((x) => x.text()) : cidIn;
+    try {
+      let raw = localStorage.getItem(`airdrop:${chainId}:${token}`);
+      if (!raw) {
+        const cidIn = prompt("Paste the creator's airdrop link (ipfs://…) or tree JSON");
+        if (!cidIn) return;
+        raw = cidIn.startsWith("ipfs://") ? await fetch(`https://ipfs.io/ipfs/${cidIn.slice(7)}`).then((x) => x.text()) : cidIn;
+      }
+      const tree = StandardMerkleTree.load(JSON.parse(raw!));
+      for (const [i, v] of tree.entries()) if ((v[0] as string).toLowerCase() === who.toLowerCase())
+        return run(w("claimAirdrop", [BigInt(v[1] as string), tree.getProof(i)]), true);
+      setMsg("You're not on this airdrop list.");
+    } catch {
+      setMsg("Could not read that airdrop list.");
     }
-    const tree = StandardMerkleTree.load(JSON.parse(raw!));
-    for (const [i, v] of tree.entries()) if ((v[0] as string).toLowerCase() === who.toLowerCase())
-      return run(w("claimAirdrop", [BigInt(v[1] as string), tree.getProof(i)]), true);
-    setMsg("You're not on this airdrop list.");
   }
 
   const pct = curve ? Number((sold * 10000n) / curve) / 100 : 0;
