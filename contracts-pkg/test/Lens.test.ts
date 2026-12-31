@@ -18,4 +18,15 @@ describe("CreatorTokenLens extras", () => {
     expect(info.launchFee).to.equal(ethers.parseEther("0.01"));
     expect(info.tokenCount).to.equal(1);
   });
+
+  it("returns info for an explicit token list", async () => {
+    const { factory, lens } = await setup();
+    const first = await factory.allTokens(0);
+    const missing = await ethers.Wallet.createRandom().address;
+    const infos = await lens.tokensInfo([first]);
+    expect(infos.length).to.equal(1);
+    expect(infos[0].symbol).to.equal("LENS");
+    expect(infos[0].token).to.equal(first);
+    expect(missing).to.match(/^0x[0-9a-fA-F]{40}$/);
+  });
 });

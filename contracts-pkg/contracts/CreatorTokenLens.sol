@@ -40,6 +40,12 @@ contract CreatorTokenLens {
         bool airdropClaimed;
     }
 
+    /// @notice Batched info for an arbitrary list of token addresses.
+    function tokensInfo(address[] calldata tokens) external view returns (TokenInfo[] memory out) {
+        out = new TokenInfo[](tokens.length);
+        for (uint256 i; i < tokens.length; i++) out[i] = tokenInfo(tokens[i]);
+    }
+
     /// @notice One call that returns the factory's treasury, launch fee and token count.
     function factoryInfo(CreatorTokenFactory factory) external view returns (FactoryInfo memory f) {
         f.factory = address(factory);
