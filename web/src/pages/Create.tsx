@@ -28,11 +28,16 @@ export default function Create() {
   const startPrice = Number(f.veth) / (supply * 0.8 * 1.25);
 
   async function submit(e: React.FormEvent) {
-    e.preventDefault(); setBusy(true); setMsg("Confirm in your wallet…");
+    e.preventDefault();
+    const name = f.name.trim();
+    const symbol = f.symbol.trim().replace(/^\$/, "").toUpperCase();
+    if (name.length < 1 || name.length > 48) return setMsg("Name must be 1 to 48 characters");
+    if (!/^[A-Za-z0-9]{1,12}$/.test(symbol)) return setMsg("Ticker must be 1 to 12 letters or numbers");
+    setBusy(true); setMsg("Confirm in your wallet…");
     try {
       const meta = f.uri || `data:application/json,${encodeURIComponent(JSON.stringify({ color: look.color, hat: look.hat }))}`;
       const hash = await writeContractAsync({ address: factory!, abi: factoryAbi, functionName: "createToken", chainId,
-        args: [f.name, f.symbol.toUpperCase(), parseEther(String(supply)), parseEther(f.veth), BigInt(f.vest * DAY), meta], value: fee ?? 0n });
+        args: [name, symbol, parseEther(String(supply)), parseEther(f.veth), BigInt(f.vest * DAY), meta], value: fee ?? 0n });
       setMsg("Launching…");
       const rcpt = await pc!.waitForTransactionReceipt({ hash });
       const ev = rcpt.logs.find((l) => l.address.toLowerCase() === factory!.toLowerCase());
