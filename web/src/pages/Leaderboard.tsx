@@ -46,8 +46,10 @@ export default function Leaderboard() {
     </section>
   );
 
-  if (!factory || rows.length === 0)
+  if (!factory || (rows.length === 0 && data !== undefined))
     return <div className="empty-state"><Crewmate size={90} color="#f97316" wave /><h3>No racers yet</h3><Link className="btn" to="/create">Launch one</Link></div>;
+  if (!factory || data === undefined)
+    return <div className="empty-state"><Crewmate size={90} color="#f97316" wave /><h3>Loading racers…</h3></div>;
   return (
     <div className="two">
       <Board title="💸 Biggest payouts to holders" items={byPaid} val={(r) => `${fmtEth(r.paid)} Ξ`} />
