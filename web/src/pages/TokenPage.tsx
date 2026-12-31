@@ -14,6 +14,7 @@ import { ipfsUpload } from "../lib/ipfs";
 import { CopyChip } from "../components/CopyChip";
 import { StarButton } from "../components/StarButton";
 import NotFound from "./NotFound";
+import { copyText } from "../lib/clipboard";
 
 const ZERO = "0x0000000000000000000000000000000000000000";
 
@@ -48,10 +49,11 @@ function TokenView({ chainId, token }: { chainId: number; token: `0x${string}` }
     { ...c, functionName: "earlySellPenaltyBps", args: [who] }, { ...c, functionName: "vestedAmount" },
     { ...c, functionName: "creatorClaimed" }, { ...c, functionName: "creatorFees" }, { ...c, functionName: "airdropRoot" },
     { ...c, functionName: "airdropDone", args: [who] }, { ...c, functionName: "maxSupply" }, { ...c, functionName: "metadataURI" },
+    { ...c, functionName: "airdropClaimed" }, { ...c, functionName: "airdropAllocation" },
   ], query: { refetchInterval: 8000 } });
   const r = (i: number) => data?.[i]?.result as any;
-  const [name, symbol, price, supply, sold, curve, bal, divs, totalDivs, creator, penalty, vested, claimed, cFees, root, done, maxSupply, meta] =
-    Array.from({ length: 18 }, (_, i) => r(i));
+  const [name, symbol, price, supply, sold, curve, bal, divs, totalDivs, creator, penalty, vested, claimed, cFees, root, done, maxSupply, meta, airdropClaimed, airdropAlloc] =
+    Array.from({ length: 20 }, (_, i) => r(i));
   const isCreator = !!me && creator?.toLowerCase() === me.toLowerCase();
 
   let input = 0n; try { input = amt ? parseEther(amt) : 0n; } catch { /* ignore */ }
@@ -135,7 +137,7 @@ function TokenView({ chainId, token }: { chainId: number; token: `0x${string}` }
           </div>
           <div className="row" style={{ marginBottom: 12 }}>
             <StarButton address={token} chainId={chainId} className="btn sm yellow" withText />
-            <button className="btn sm blue" onClick={() => { navigator.clipboard?.writeText(location.href); setMsg("Link copied 🔗"); setTimeout(() => setMsg(""), 1500); }}>🔗 Copy link</button>
+            <button className="btn sm blue" onClick={() => copyText(location.href).then((ok) => { setMsg(ok ? "Link copied 🔗" : "Could not copy the link"); setTimeout(() => setMsg(""), 1500); })}>🔗 Copy link</button>
             <a className="btn sm pink" target="_blank" rel="noreferrer"
               href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(`Check out $${symbol ?? ""} on CreatorCoin — holders get paid on every trade 🚀`)}&url=${encodeURIComponent(location.href)}`}>🐦 Share</a>
           </div>
@@ -208,6 +210,7 @@ function TokenView({ chainId, token }: { chainId: number; token: `0x${string}` }
           <section className="panel" style={{ marginTop: 20 }}>
             <h2>🎛️ Creator console</h2>
             <div className="stats"><span>FEES<b>{fmtEth(cFees)} Ξ</b></span><span>VESTED<b>{fmtTok(vested)}</b></span><span>CLAIMED<b>{fmtTok(claimed)}</b></span></div>
+            <p className="muted">Subscriber airdrop claimed: {fmtTok(airdropClaimed)} of {fmtTok(airdropAlloc)} tokens</p>
             <div className="row"><button className="btn sm" onClick={() => run(w("claimCreatorFees"))}>Claim fees</button><button className="btn sm blue" onClick={() => run(w("claimVested"))}>Unlock vested</button></div>
             {root === zeroHash && <>
               <label>🎁 Subscriber airdrop<small>One "address,amount" per line. Max 10% of supply total. Can only be set once.</small><textarea rows={4} value={csv} onChange={(e) => setCsv(e.target.value)} placeholder={"0xabc…,1000\n0xdef…,2500"} /></label>
