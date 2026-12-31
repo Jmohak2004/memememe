@@ -65,7 +65,7 @@ export default function Create() {
         <div className="split"><div style={{ width: "80%", background: "#a3e635" }}>80% market</div><div style={{ width: "10%", background: "#ffd23f" }}>10% you</div><div style={{ width: "10%", background: "#ff5fa2" }}>10% fans</div></div>
         <p className="muted">Trading fee 1% → 40% you · 40% all holders · 20% protocol.</p>
         {!factory && <p className="warn">Factory not configured for this chain yet.</p>}
-        <button className="btn xl" disabled={!isConnected || !factory || busy}>{!isConnected ? "Connect wallet first" : busy ? "…" : "🚀 Launch!"}</button>
+        <button className="btn xl" disabled={!isConnected || !factory || busy || fee === undefined}>{!isConnected ? "Connect wallet first" : busy ? "…" : fee === undefined ? "Loading fee…" : "🚀 Launch!"}</button>
       </div>
       <aside className="panel preview">
         <div className="avatar" style={{ background: `linear-gradient(135deg,${look.color}66,#fff)` }}><Crewmate size={110} color={look.color} hat={look.hat} wave /></div>
