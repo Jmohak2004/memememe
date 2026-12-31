@@ -121,6 +121,7 @@ export default function Home() {
           <div className="sorts" role="group" aria-label="Sort coins">
             {SORTS.map((o) => <button key={o.k} type="button" className={sort === o.k ? "sort on" : "sort"} aria-pressed={sort === o.k} onClick={() => setSort(o.k)}>{o.label}</button>)}
           </div>
+          {q && <button type="button" className="sort" onClick={() => setQ("")}>✕ Clear</button>}
         </div>
       )}
       <div className="grid">{shown.map((c) => <CoinCard key={c.address} coin={c} chainId={chainId} />)}</div>
