@@ -26,11 +26,26 @@ contract CreatorTokenLens {
         uint256 airdropAllocation;
     }
 
+    struct FactoryInfo {
+        address factory;
+        address treasury;
+        uint256 launchFee;
+        uint256 tokenCount;
+    }
+
     struct UserInfo {
         uint256 balance;
         uint256 pendingDividends;
         uint256 earlySellPenaltyBps;
         bool airdropClaimed;
+    }
+
+    /// @notice One call that returns the factory's treasury, launch fee and token count.
+    function factoryInfo(CreatorTokenFactory factory) external view returns (FactoryInfo memory f) {
+        f.factory = address(factory);
+        f.treasury = factory.treasury();
+        f.launchFee = factory.launchFee();
+        f.tokenCount = factory.allTokensLength();
     }
 
     function tokenInfo(address token) public view returns (TokenInfo memory i) {
