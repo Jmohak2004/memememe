@@ -316,6 +316,7 @@ contract CreatorToken is ERC20, ReentrancyGuard {
     /// @notice Subscribers claim their share of the community allocation. Leaf = keccak(keccak(abi.encode(account, amount))).
     function claimAirdrop(uint256 amount, bytes32[] calldata proof) external {
         if (airdropDone[msg.sender]) revert AlreadyClaimed();
+        if (amount == 0) revert ZeroAmount();
         bytes32 leaf = keccak256(bytes.concat(keccak256(abi.encode(msg.sender, amount))));
         if (!MerkleProof.verifyCalldata(proof, airdropRoot, leaf)) revert BadProof();
         if (airdropClaimed + amount > airdropAllocation) revert AirdropCapExceeded();

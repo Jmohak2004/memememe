@@ -56,6 +56,13 @@ describe("edge cases", () => {
     await expect(t.connect(creator).setAirdropRoot(ethers.ZeroHash)).to.be.revertedWithCustomError(t, "ZeroRoot");
     expect(await t.airdropRoot()).to.equal(ethers.ZeroHash);
   });
+  it("a zero-amount airdrop leaf cannot claim", async () => {
+    const { t, creator, a } = await setup();
+    const { StandardMerkleTree } = await import("@openzeppelin/merkle-tree");
+    const tree = StandardMerkleTree.of([[a.address, "0"]], ["address", "uint256"]);
+    await t.connect(creator).setAirdropRoot(tree.root);
+    await expect(t.connect(a).claimAirdrop(0, tree.getProof(0))).to.be.revertedWithCustomError(t, "ZeroAmount");
+  });
   it("airdrop cannot exceed the 10% allocation", async () => {
     const { t, creator, a } = await setup();
     const { StandardMerkleTree } = await import("@openzeppelin/merkle-tree");
