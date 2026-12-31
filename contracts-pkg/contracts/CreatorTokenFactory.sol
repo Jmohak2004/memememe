@@ -28,8 +28,10 @@ contract CreatorTokenFactory is Ownable {
 
     error BadParams();
     error WrongFee();
+    error ZeroAddress();
 
     constructor(address treasury_, uint256 launchFee_) Ownable(msg.sender) {
+        if (treasury_ == address(0)) revert ZeroAddress();
         treasury = treasury_;
         launchFee = launchFee_;
     }

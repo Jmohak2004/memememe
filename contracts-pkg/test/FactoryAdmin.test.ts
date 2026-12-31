@@ -18,6 +18,10 @@ describe("CreatorTokenFactory admin", () => {
     const { f } = await deploy();
     await expect(f.setTreasury(ethers.ZeroAddress)).to.be.revertedWith("zero");
   });
+  it("rejects zero treasury in the constructor", async () => {
+    const F = await ethers.getContractFactory("CreatorTokenFactory");
+    await expect(F.deploy(ethers.ZeroAddress, 0)).to.be.revertedWithCustomError(F, "ZeroAddress");
+  });
   it("paginates getTokens", async () => {
     const { f, creator } = await deploy();
     for (let i = 0; i < 5; i++) await f.connect(creator).createToken(`T${i}`, `T${i}`, ethers.parseEther("1000000"), ethers.parseEther("1"), 7 * 86400, "");
