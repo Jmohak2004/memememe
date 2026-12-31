@@ -53,8 +53,8 @@ export default function Create() {
         <label>Coin name<input required maxLength={48} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} placeholder="Space Cat" /></label>
         <label>Ticker<input required maxLength={12} value={f.symbol} onChange={(e) => setF({ ...f, symbol: e.target.value })} placeholder="MEOW" /></label>
         <h3>2 · Style it</h3>
-        <div className="swatches">{COLOR_LIST.map((c) => <div key={c} className={`swatch ${look.color === c ? "on" : ""}`} style={{ background: c }} onClick={() => setLook({ ...look, color: c })} />)}</div>
-        <div className="hats">{HATS.map((h) => <button type="button" key={h} className={look.hat === h ? "on" : ""} onClick={() => setLook({ ...look, hat: h })}>{h}</button>)}</div>
+        <div className="swatches">{COLOR_LIST.map((c, i) => <button type="button" key={c} className={`swatch ${look.color === c ? "on" : ""}`} style={{ background: c }} aria-label={`Body color ${i + 1}`} aria-pressed={look.color === c} onClick={() => setLook({ ...look, color: c })} />)}</div>
+        <div className="hats">{HATS.map((h) => <button type="button" key={h} className={look.hat === h ? "on" : ""} aria-pressed={look.hat === h} onClick={() => setLook({ ...look, hat: h })}>{h}</button>)}</div>
         <h3>3 · Tune it</h3>
         <label>Total supply: <b>{fmtBig(supply)}</b> tokens<small>You choose. 1M to 1T.</small>
           <input type="range" min={6} max={12} step={0.5} value={f.exp} onChange={(e) => setF({ ...f, exp: Number(e.target.value) })} /></label>
