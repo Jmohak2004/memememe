@@ -4,7 +4,7 @@ import { useAccount, usePublicClient, useReadContract, useReadContracts, useWrit
 import { parseEther, zeroHash } from "viem";
 import { StandardMerkleTree } from "@openzeppelin/merkle-tree";
 import { tokenAbi } from "../lib/abi";
-import { fmtEth, fmtTok, short } from "../lib/format";
+import { fmtEth, fmtPct, fmtTok, short } from "../lib/format";
 import { CoinAvatar } from "../components/CoinAvatar";
 import { Badge, Confetti, Meter, Toast } from "../components/Fx";
 import { PriceChart } from "../components/PriceChart";
@@ -118,7 +118,7 @@ export default function TokenPage() {
           </div>
           <PriceChart trades={trades} />
           <h3>⛽ Launch progress</h3>
-          <Meter value={pct} label={`${pct.toFixed(2)}% of market supply sold`} />
+          <Meter value={pct} label={`${fmtPct(pct)} of market supply sold`} />
         </section>
 
         <section className="panel" style={{ marginTop: 20 }}>
@@ -142,7 +142,7 @@ export default function TokenPage() {
                   <b>#{i + 1}</b><CopyChip value={h.address} chainId={chainId} icon="👛" />
                   {creator && h.address.toLowerCase() === (creator as string).toLowerCase() && <span className="pill">creator</span>}
                   {me && h.address.toLowerCase() === me.toLowerCase() && <span className="pill">you</span>}
-                  <span style={{ marginLeft: "auto" }}>{fmtTok(h.balance)} · {share.toFixed(2)}%</span>
+                  <span style={{ marginLeft: "auto" }}>{fmtTok(h.balance)} · {fmtPct(share)}</span>
                 </div>
               );
             })}
@@ -158,14 +158,14 @@ export default function TokenPage() {
           {tab === "sell" && bal > 0n && <div className="quick">{[25, 50, 100].map((p) => <button key={p} onClick={() => setAmt((Number(bal) / 1e18 * p / 100).toString())}>{p}%</button>)}</div>}
           {tab === "buy" && qBuy && <div className="quote">You get ≈ <b>{fmtTok((qBuy as any)[0])} {symbol}</b><br />Fee {fmtEth((qBuy as any)[2])} Ξ → <b>40% paid to all holders</b></div>}
           {tab === "sell" && qSell && <div className="quote">You get ≈ <b>{fmtEth((qSell as any)[0])} Ξ</b><br />Fee {fmtEth((qSell as any)[1])} Ξ · early-sell tax {fmtEth((qSell as any)[2])} Ξ → shared with the crew</div>}
-          {tab === "sell" && penalty > 0n && <p className="warn">⏳ Early-sell tax is {(Number(penalty) / 100).toFixed(2)}% now. It melts to 0 within 24h of your last buy.</p>}
+          {tab === "sell" && penalty > 0n && <p className="warn">⏳ Early-sell tax is {fmtPct(Number(penalty) / 100)} now. It melts to 0 within 24h of your last buy.</p>}
           <button className={`btn xl ${tab === "sell" ? "red" : ""}`} style={{ width: "100%", marginTop: 8 }} disabled={!me || input === 0n} onClick={trade}>{me ? (tab === "buy" ? "BUY!" : "SELL") : "Connect wallet"}</button>
         </section>
 
         {me && (
           <section className="panel" style={{ marginTop: 20 }}>
             <h2>🎒 Your crew card</h2>
-            <div className="level"><div className="lv">{level}</div><Meter value={Math.min(100, share * 20)} label={`${share.toFixed(3)}% of supply`} color="var(--violet)" /></div>
+            <div className="level"><div className="lv">{level}</div><Meter value={Math.min(100, share * 20)} label={`${fmtPct(share, 3)} of supply`} color="var(--violet)" /></div>
             <div className="stats"><span>BALANCE<b>{fmtTok(bal)}</b></span><span>TO CLAIM<b>{fmtEth(divs)} Ξ</b></span></div>
             <button className="btn yellow" disabled={!divs || divs === 0n} onClick={() => run(w("claimDividends"), true)}>💸 Claim payout</button>
             <h3>🏅 Badges</h3>

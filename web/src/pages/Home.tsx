@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { useChainId, useReadContract, useReadContracts } from "wagmi";
 import { FACTORIES } from "../lib/config";
 import { factoryAbi, tokenAbi } from "../lib/abi";
-import { fmtEth, fmtTok } from "../lib/format";
+import { fmtEth, fmtPct } from "../lib/format";
 import { Crewmate } from "../components/Crewmate";
 import { CoinAvatar } from "../components/CoinAvatar";
 import { Meter } from "../components/Fx";
@@ -24,7 +24,7 @@ function CoinCard({ coin, chainId }: { coin: Coin; chainId: number }) {
       {coin.paid > 0n && <div className="payout">PAYING</div>}
       <div className="top"><CoinAvatar address={coin.address} /><div><h3>{coin.name ?? "…"}</h3><span className="sym">${coin.symbol ?? ""}</span></div></div>
       <div className="kv"><div>PRICE<b>{fmtEth(coin.price, 8)} Ξ</b></div><div>PAID TO CREW<b>{fmtEth(coin.paid)} Ξ</b></div></div>
-      <Meter value={coin.pct} label={`⛽ ${coin.pct.toFixed(1)}% launched`} />
+      <Meter value={coin.pct} label={`⛽ ${fmtPct(coin.pct, 1)} launched`} />
     </Link>
     </div>
   );

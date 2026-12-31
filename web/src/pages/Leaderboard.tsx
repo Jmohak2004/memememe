@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { useChainId, useReadContract, useReadContracts } from "wagmi";
 import { FACTORIES } from "../lib/config";
 import { factoryAbi, tokenAbi } from "../lib/abi";
-import { fmtEth } from "../lib/format";
+import { fmtEth, fmtPct } from "../lib/format";
 import { CoinAvatar } from "../components/CoinAvatar";
 import { Crewmate } from "../components/Crewmate";
 
@@ -50,7 +50,7 @@ export default function Leaderboard() {
   return (
     <div className="two">
       <Board title="💸 Biggest payouts to holders" items={byPaid} val={(r) => `${fmtEth(r.paid)} Ξ`} />
-      <Board title="🚀 Fastest filling curves" items={byFill} val={(r) => `${(Number((r.sold * 10000n) / r.curve) / 100).toFixed(1)}%`} />
+      <Board title="🚀 Fastest filling curves" items={byFill} val={(r) => fmtPct(Number((r.sold * 10000n) / r.curve) / 100, 1)} />
     </div>
   );
 }
