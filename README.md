@@ -36,6 +36,15 @@ cd web && VITE_ENABLE_LOCAL=true VITE_FACTORY_LOCAL=<factory> npm run dev       
 ```
 Add the Hardhat network (RPC http://127.0.0.1:8545, chain 31337) to MetaMask and import a Hardhat test account.
 
+## Testing
+```bash
+cd contracts-pkg && npx hardhat test        # unit, edge-case and randomised invariant tests
+cd contracts-pkg && npm run coverage        # solidity-coverage report
+cd contracts-pkg && npm run test:gas        # gas report (REPORT_GAS=true)
+cd web && npm run build                     # tsc --noEmit + production build
+```
+CI runs the contract tests and the web build on every push and pull request.
+
 ## Pages
 Explore (search by name/ticker/address, sort by newest, most paid out, most launched, price) · Launch (build-your-coin) · Top (leaderboards) · My Stash (claim-all, plus a ⭐ watchlist stored in your browser) · Token (trade, chart, activity, top holders, crew card, creator console, ☆ watch).
 
