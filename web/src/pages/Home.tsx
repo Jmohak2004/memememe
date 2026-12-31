@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { useChainId, useReadContract, useReadContracts } from "wagmi";
 import { FACTORIES } from "../lib/config";
 import { factoryAbi, tokenAbi } from "../lib/abi";
-import { fmtEth, fmtTok } from "../lib/format";
+import { fmtEth, fmtPct } from "../lib/format";
 import { Crewmate } from "../components/Crewmate";
 import { CoinAvatar } from "../components/CoinAvatar";
 import { Meter } from "../components/Fx";
@@ -24,7 +24,7 @@ function CoinCard({ coin, chainId }: { coin: Coin; chainId: number }) {
       {coin.paid > 0n && <div className="payout">PAYING</div>}
       <div className="top"><CoinAvatar address={coin.address} /><div><h3>{coin.name ?? "…"}</h3><span className="sym">${coin.symbol ?? ""}</span></div></div>
       <div className="kv"><div>PRICE<b>{fmtEth(coin.price, 8)} Ξ</b></div><div>PAID TO CREW<b>{fmtEth(coin.paid)} Ξ</b></div></div>
-      <Meter value={coin.pct} label={`⛽ ${coin.pct.toFixed(1)}% launched`} />
+      <Meter value={coin.pct} label={`⛽ ${fmtPct(coin.pct, 1)} launched`} />
     </Link>
     </div>
   );
@@ -39,7 +39,7 @@ function useCoins(tokens: `0x${string}`[], chainId: number): Coin[] {
         { ...c, functionName: "totalDividendsDistributed" }, { ...c, functionName: "tokensSold" }, { ...c, functionName: "curveSupply" },
       ] as const;
     }),
-    query: { enabled: tokens.length > 0 },
+    query: { enabled: tokens.length > 0, refetchInterval: 15000 },
   });
   return tokens.map((address, idx) => {
     const r = (j: number) => data?.[idx * 6 + j]?.result as any;
@@ -77,9 +77,9 @@ const STEPS = [
 export default function Home() {
   const chainId = useChainId();
   const factory = FACTORIES[chainId];
-  const { data: len } = useReadContract({ address: factory, abi: factoryAbi, functionName: "allTokensLength", chainId, query: { enabled: !!factory } });
+  const { data: len } = useReadContract({ address: factory, abi: factoryAbi, functionName: "allTokensLength", chainId, query: { enabled: !!factory, refetchInterval: 15000 } });
   const n = Number(len ?? 0n);
-  const { data: list } = useReadContract({ address: factory, abi: factoryAbi, functionName: "getTokens", args: [BigInt(Math.max(0, n - 24)), 24n], chainId, query: { enabled: !!factory && n > 0 } });
+  const { data: list } = useReadContract({ address: factory, abi: factoryAbi, functionName: "getTokens", args: [BigInt(Math.max(0, n - 24)), 24n], chainId, query: { enabled: !!factory && n > 0, refetchInterval: 15000 } });
   const coins = useCoins((list ?? []) as `0x${string}`[], chainId);
   const [q, setQ] = useState("");
   const [sort, setSort] = useState<SortKey>("new");
@@ -121,6 +121,7 @@ export default function Home() {
           <div className="sorts" role="group" aria-label="Sort coins">
             {SORTS.map((o) => <button key={o.k} type="button" className={sort === o.k ? "sort on" : "sort"} aria-pressed={sort === o.k} onClick={() => setSort(o.k)}>{o.label}</button>)}
           </div>
+          {q && <button type="button" className="sort" onClick={() => setQ("")}>✕ Clear</button>}
         </div>
       )}
       <div className="grid">{shown.map((c) => <CoinCard key={c.address} coin={c} chainId={chainId} />)}</div>

@@ -34,6 +34,7 @@ contract CreatorToken is ERC20, ReentrancyGuard {
     uint16 public constant PROTOCOL_SHARE = 2000;
     uint16 public constant MAX_EARLY_SELL_PENALTY_BPS = 1000; // 10%
     uint256 public constant PENALTY_WINDOW = 24 hours;
+    uint256 public constant MAX_METADATA_URI_LENGTH = 512;
 
     // ---- curve state
     uint256 public vEth;
@@ -69,16 +70,20 @@ contract CreatorToken is ERC20, ReentrancyGuard {
     event AirdropRootSet(bytes32 root);
     event AirdropClaimed(address indexed account, uint256 amount);
     event MetadataUpdated(string uri);
+    event CreatorFeesClaimed(address indexed creator, uint256 amount);
+    event ProtocolFeesClaimed(address indexed treasury, uint256 amount);
 
     error NotCreator();
     error Slippage();
     error ZeroAmount();
     error CurveFull();
     error RootAlreadySet();
+    error ZeroRoot();
     error BadProof();
     error AlreadyClaimed();
     error AirdropCapExceeded();
     error TransferFailed();
+    error MetadataTooLong();
 
     constructor(
         string memory name_,
@@ -113,6 +118,16 @@ contract CreatorToken is ERC20, ReentrancyGuard {
 
     function tokensSold() public view returns (uint256) {
         return vTok0 - vTok;
+    }
+
+    /// @notice Curve tokens still available to buy.
+    function tokensRemaining() external view returns (uint256) {
+        return curveSupply - tokensSold();
+    }
+
+    /// @notice Share of the curve already sold, in basis points (0 to 10,000).
+    function curveProgressBps() external view returns (uint256) {
+        return (tokensSold() * BPS) / curveSupply;
     }
 
     /// @notice Price of 1 whole token in wei (marginal).
@@ -278,6 +293,7 @@ contract CreatorToken is ERC20, ReentrancyGuard {
         if (a == 0) revert ZeroAmount();
         creatorFees = 0;
         _send(creator, a);
+        emit CreatorFeesClaimed(creator, a);
     }
 
     function claimProtocolFees() external nonReentrant {
@@ -285,6 +301,7 @@ contract CreatorToken is ERC20, ReentrancyGuard {
         if (a == 0) revert ZeroAmount();
         protocolFees = 0;
         _send(protocol, a);
+        emit ProtocolFeesClaimed(protocol, a);
     }
 
     function vestedAmount() public view returns (uint256) {
@@ -306,6 +323,7 @@ contract CreatorToken is ERC20, ReentrancyGuard {
 
     function setAirdropRoot(bytes32 root) external {
         if (msg.sender != creator) revert NotCreator();
+        if (root == bytes32(0)) revert ZeroRoot();
         if (airdropRoot != bytes32(0)) revert RootAlreadySet();
         airdropRoot = root;
         emit AirdropRootSet(root);
@@ -314,6 +332,7 @@ contract CreatorToken is ERC20, ReentrancyGuard {
     /// @notice Subscribers claim their share of the community allocation. Leaf = keccak(keccak(abi.encode(account, amount))).
     function claimAirdrop(uint256 amount, bytes32[] calldata proof) external {
         if (airdropDone[msg.sender]) revert AlreadyClaimed();
+        if (amount == 0) revert ZeroAmount();
         bytes32 leaf = keccak256(bytes.concat(keccak256(abi.encode(msg.sender, amount))));
         if (!MerkleProof.verifyCalldata(proof, airdropRoot, leaf)) revert BadProof();
         if (airdropClaimed + amount > airdropAllocation) revert AirdropCapExceeded();
@@ -325,6 +344,7 @@ contract CreatorToken is ERC20, ReentrancyGuard {
 
     function setMetadataURI(string calldata uri) external {
         if (msg.sender != creator) revert NotCreator();
+        if (bytes(uri).length > MAX_METADATA_URI_LENGTH) revert MetadataTooLong();
         metadataURI = uri;
         emit MetadataUpdated(uri);
     }

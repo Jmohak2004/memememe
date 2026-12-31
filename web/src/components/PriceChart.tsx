@@ -6,7 +6,8 @@ export function PriceChart({ trades }: { trades: Trade[] }) {
   const w = 600, h = 180, pad = 8;
   const min = Math.min(...pts), max = Math.max(...pts);
   const x = (i: number) => pad + (i / (pts.length - 1)) * (w - pad * 2);
-  const y = (v: number) => h - pad - ((v - min) / (max - min || 1)) * (h - pad * 2);
+  const span = max - min;
+  const y = (v: number) => (span === 0 ? h / 2 : h - pad - ((v - min) / span) * (h - pad * 2));
   const d = pts.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(" ");
   const up = pts[pts.length - 1] >= pts[0];
   return (

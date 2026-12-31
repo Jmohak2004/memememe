@@ -46,6 +46,7 @@ export default function Portfolio() {
   const { writeContractAsync } = useWriteContract();
   const factory = FACTORIES[chainId];
   const [msg, setMsg] = useState("");
+  const [busy, setBusy] = useState(false);
   const [boom, setBoom] = useState(0);
   const { data: len } = useReadContract({ address: factory, abi: factoryAbi, functionName: "allTokensLength", chainId, query: { enabled: !!factory } });
   const n = Number(len ?? 0n);
@@ -63,15 +64,24 @@ export default function Portfolio() {
     .filter((r) => r.bal > 0n || r.div > 0n);
   const total = rows.reduce((a, r) => a + r.div, 0n);
 
+  const claimable = rows.filter((x) => x.div > 0n);
   async function claimAll() {
+    if (busy) return;
+    setBusy(true);
+    let done = 0;
     try {
-      for (const r of rows.filter((x) => x.div > 0n)) {
-        setMsg(`Claiming ${r.sym}…`);
+      for (const r of claimable) {
+        setMsg(`Claiming ${r.sym}… (${done + 1}/${claimable.length})`);
         const h = await writeContractAsync({ address: r.t, abi: tokenAbi, functionName: "claimDividends", chainId });
         await pc!.waitForTransactionReceipt({ hash: h });
+        done++;
       }
       setBoom(Date.now()); setMsg("All claimed! 💰"); refetch(); setTimeout(() => setMsg(""), 3000);
-    } catch (e: any) { setMsg(e?.shortMessage || "failed"); }
+    } catch (e: any) {
+      const why = e?.shortMessage || e?.message || "failed";
+      setMsg(done ? `Claimed ${done} of ${claimable.length}. ${why}` : why);
+      refetch();
+    } finally { setBusy(false); }
   }
 
   if (!me) return (
@@ -86,7 +96,7 @@ export default function Portfolio() {
       <section className="panel">
         <h2>💰 My Stash</h2>
         <div className="stats"><span>COINS HELD<b>{rows.length}</b></span><span>UNCLAIMED PAYOUT<b>{fmtEth(total)} Ξ</b></span></div>
-        <button className="btn yellow xl" disabled={total === 0n} onClick={claimAll}>💸 Claim everything</button>
+        <button className="btn yellow xl" disabled={total === 0n || busy} onClick={claimAll}>{busy ? "Claiming…" : "💸 Claim everything"}</button>
       </section>
       <h2 className="section-title">Your coins</h2>
       <div className="grid">

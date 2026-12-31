@@ -12,6 +12,7 @@ contract CreatorTokenFactory is Ownable {
     uint256 public constant MIN_VETH = 0.01 ether;
     uint256 public constant MAX_VETH = 1_000 ether;
     uint256 public constant MIN_VEST = 7 days;
+    uint256 public constant MAX_METADATA_URI_LENGTH = 512;
 
     address public treasury;
     uint256 public launchFee;
@@ -28,8 +29,10 @@ contract CreatorTokenFactory is Ownable {
 
     error BadParams();
     error WrongFee();
+    error ZeroAddress();
 
     constructor(address treasury_, uint256 launchFee_) Ownable(msg.sender) {
+        if (treasury_ == address(0)) revert ZeroAddress();
         treasury = treasury_;
         launchFee = launchFee_;
     }
@@ -50,6 +53,7 @@ contract CreatorTokenFactory is Ownable {
             bytes(name).length == 0 || bytes(name).length > 48 || bytes(symbol).length == 0
                 || bytes(symbol).length > 12 || maxSupply < MIN_SUPPLY || maxSupply > MAX_SUPPLY || vEth0 < MIN_VETH
                 || vEth0 > MAX_VETH || vestDuration < MIN_VEST
+                || bytes(metadataURI).length > MAX_METADATA_URI_LENGTH
         ) revert BadParams();
 
         token = address(
@@ -80,6 +84,15 @@ contract CreatorTokenFactory is Ownable {
         uint256 end = offset + limit > n ? n : offset + limit;
         out = new address[](end - offset);
         for (uint256 i = offset; i < end; i++) out[i - offset] = allTokens[i];
+    }
+
+    /// @notice Paginated list of tokens launched by one creator, newest first.
+    function getTokensByCreator(address creator, uint256 offset, uint256 limit) external view returns (address[] memory out) {
+        uint256 n = _byCreator[creator].length;
+        if (offset >= n || limit == 0) return out;
+        uint256 count = n - offset < limit ? n - offset : limit;
+        out = new address[](count);
+        for (uint256 i; i < count; i++) out[i] = _byCreator[creator][n - 1 - offset - i];
     }
 
     function setTreasury(address t) external onlyOwner {

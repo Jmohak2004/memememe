@@ -168,3 +168,9 @@ a.it{color:inherit}a.it:hover{background:var(--yellow)}
 .star{position:absolute;top:10px;left:10px;z-index:2;width:34px;height:34px;padding:0;border:var(--bw) solid var(--ink);border-radius:50%;background:#fff;font-size:18px;line-height:1;cursor:pointer}
 .star.on{background:var(--yellow)}
 .coinwrap{position:relative}
+
+/* Respect users who ask for less motion. */
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+  html{scroll-behavior:auto}
+}

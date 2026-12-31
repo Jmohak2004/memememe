@@ -28,11 +28,16 @@ export default function Create() {
   const startPrice = Number(f.veth) / (supply * 0.8 * 1.25);
 
   async function submit(e: React.FormEvent) {
-    e.preventDefault(); setBusy(true); setMsg("Confirm in your wallet…");
+    e.preventDefault();
+    const name = f.name.trim();
+    const symbol = f.symbol.trim().replace(/^\$/, "").toUpperCase();
+    if (name.length < 1 || name.length > 48) return setMsg("Name must be 1 to 48 characters");
+    if (!/^[A-Za-z0-9]{1,12}$/.test(symbol)) return setMsg("Ticker must be 1 to 12 letters or numbers");
+    setBusy(true); setMsg("Confirm in your wallet…");
     try {
       const meta = f.uri || `data:application/json,${encodeURIComponent(JSON.stringify({ color: look.color, hat: look.hat }))}`;
       const hash = await writeContractAsync({ address: factory!, abi: factoryAbi, functionName: "createToken", chainId,
-        args: [f.name, f.symbol.toUpperCase(), parseEther(String(supply)), parseEther(f.veth), BigInt(f.vest * DAY), meta], value: fee ?? 0n });
+        args: [name, symbol, parseEther(String(supply)), parseEther(f.veth), BigInt(f.vest * DAY), meta], value: fee ?? 0n });
       setMsg("Launching…");
       const rcpt = await pc!.waitForTransactionReceipt({ hash });
       const ev = rcpt.logs.find((l) => l.address.toLowerCase() === factory!.toLowerCase());
@@ -53,8 +58,8 @@ export default function Create() {
         <label>Coin name<input required maxLength={48} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} placeholder="Space Cat" /></label>
         <label>Ticker<input required maxLength={12} value={f.symbol} onChange={(e) => setF({ ...f, symbol: e.target.value })} placeholder="MEOW" /></label>
         <h3>2 · Style it</h3>
-        <div className="swatches">{COLOR_LIST.map((c) => <div key={c} className={`swatch ${look.color === c ? "on" : ""}`} style={{ background: c }} onClick={() => setLook({ ...look, color: c })} />)}</div>
-        <div className="hats">{HATS.map((h) => <button type="button" key={h} className={look.hat === h ? "on" : ""} onClick={() => setLook({ ...look, hat: h })}>{h}</button>)}</div>
+        <div className="swatches">{COLOR_LIST.map((c, i) => <button type="button" key={c} className={`swatch ${look.color === c ? "on" : ""}`} style={{ background: c }} aria-label={`Body color ${i + 1}`} aria-pressed={look.color === c} onClick={() => setLook({ ...look, color: c })} />)}</div>
+        <div className="hats">{HATS.map((h) => <button type="button" key={h} className={look.hat === h ? "on" : ""} aria-pressed={look.hat === h} onClick={() => setLook({ ...look, hat: h })}>{h}</button>)}</div>
         <h3>3 · Tune it</h3>
         <label>Total supply: <b>{fmtBig(supply)}</b> tokens<small>You choose. 1M to 1T.</small>
           <input type="range" min={6} max={12} step={0.5} value={f.exp} onChange={(e) => setF({ ...f, exp: Number(e.target.value) })} /></label>
@@ -65,7 +70,7 @@ export default function Create() {
         <div className="split"><div style={{ width: "80%", background: "#a3e635" }}>80% market</div><div style={{ width: "10%", background: "#ffd23f" }}>10% you</div><div style={{ width: "10%", background: "#ff5fa2" }}>10% fans</div></div>
         <p className="muted">Trading fee 1% → 40% you · 40% all holders · 20% protocol.</p>
         {!factory && <p className="warn">Factory not configured for this chain yet.</p>}
-        <button className="btn xl" disabled={!isConnected || !factory || busy}>{!isConnected ? "Connect wallet first" : busy ? "…" : "🚀 Launch!"}</button>
+        <button className="btn xl" disabled={!isConnected || !factory || busy || fee === undefined}>{!isConnected ? "Connect wallet first" : busy ? "…" : fee === undefined ? "Loading fee…" : "🚀 Launch!"}</button>
       </div>
       <aside className="panel preview">
         <div className="avatar" style={{ background: `linear-gradient(135deg,${look.color}66,#fff)` }}><Crewmate size={110} color={look.color} hat={look.hat} wave /></div>

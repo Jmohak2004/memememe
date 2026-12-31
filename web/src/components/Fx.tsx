@@ -31,8 +31,11 @@ export function Toast({ text }: { text: string }) {
 }
 
 export function Meter({ value, label, color = "var(--lime)" }: { value: number; label?: string; color?: string }) {
+  const pct = Math.min(100, Math.max(0, value));
   return (
-    <div className="meter"><i style={{ width: `${Math.min(100, Math.max(0, value))}%`, background: color }} /><span>{label}</span></div>
+    <div className="meter" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pct)} aria-label={label}>
+      <i style={{ width: `${pct}%`, background: color }} /><span>{label}</span>
+    </div>
   );
 }
 

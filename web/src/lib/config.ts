@@ -1,6 +1,7 @@
 import { getDefaultConfig } from "@rainbow-me/rainbowkit";
 import { sepolia, baseSepolia, hardhat } from "wagmi/chains";
 import { http } from "wagmi";
+import { isAddress } from "viem";
 
 export const WC_ID = import.meta.env.VITE_WALLETCONNECT_PROJECT_ID || "demo-project-id";
 
@@ -14,10 +15,14 @@ export const wagmiConfig = getDefaultConfig({
   transports: { [sepolia.id]: http(), [baseSepolia.id]: http(), [hardhat.id]: http("http://127.0.0.1:8545") },
 });
 
+/** Only accept well-formed addresses from env; a typo becomes "not configured" instead of a broken read. */
+const factoryAddr = (v: string | undefined): `0x${string}` | undefined =>
+  v && isAddress(v) ? (v as `0x${string}`) : undefined;
+
 export const FACTORIES: Record<number, `0x${string}` | undefined> = {
-  [sepolia.id]: (import.meta.env.VITE_FACTORY_SEPOLIA || undefined) as `0x${string}` | undefined,
-  [baseSepolia.id]: (import.meta.env.VITE_FACTORY_BASE_SEPOLIA || undefined) as `0x${string}` | undefined,
-  [hardhat.id]: (import.meta.env.VITE_FACTORY_LOCAL || undefined) as `0x${string}` | undefined,
+  [sepolia.id]: factoryAddr(import.meta.env.VITE_FACTORY_SEPOLIA),
+  [baseSepolia.id]: factoryAddr(import.meta.env.VITE_FACTORY_BASE_SEPOLIA),
+  [hardhat.id]: factoryAddr(import.meta.env.VITE_FACTORY_LOCAL),
 };
 
 export const FAUCETS: Record<number, { label: string; url: string }[]> = {

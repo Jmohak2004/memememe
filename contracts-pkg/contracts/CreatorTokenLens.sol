@@ -24,6 +24,16 @@ contract CreatorTokenLens {
         bytes32 airdropRoot;
         uint256 airdropClaimed;
         uint256 airdropAllocation;
+        uint256 vestDuration;
+        uint256 tokensRemaining;
+        uint256 curveProgressBps;
+    }
+
+    struct FactoryInfo {
+        address factory;
+        address treasury;
+        uint256 launchFee;
+        uint256 tokenCount;
     }
 
     struct UserInfo {
@@ -31,6 +41,20 @@ contract CreatorTokenLens {
         uint256 pendingDividends;
         uint256 earlySellPenaltyBps;
         bool airdropClaimed;
+    }
+
+    /// @notice Batched info for an arbitrary list of token addresses.
+    function tokensInfo(address[] calldata tokens) external view returns (TokenInfo[] memory out) {
+        out = new TokenInfo[](tokens.length);
+        for (uint256 i; i < tokens.length; i++) out[i] = tokenInfo(tokens[i]);
+    }
+
+    /// @notice One call that returns the factory's treasury, launch fee and token count.
+    function factoryInfo(CreatorTokenFactory factory) external view returns (FactoryInfo memory f) {
+        f.factory = address(factory);
+        f.treasury = factory.treasury();
+        f.launchFee = factory.launchFee();
+        f.tokenCount = factory.allTokensLength();
     }
 
     function tokenInfo(address token) public view returns (TokenInfo memory i) {
@@ -52,6 +76,9 @@ contract CreatorTokenLens {
         i.airdropRoot = t.airdropRoot();
         i.airdropClaimed = t.airdropClaimed();
         i.airdropAllocation = t.airdropAllocation();
+        i.vestDuration = t.vestDuration();
+        i.tokensRemaining = t.tokensRemaining();
+        i.curveProgressBps = t.curveProgressBps();
     }
 
     function userInfo(address token, address user) public view returns (UserInfo memory u) {

@@ -11,6 +11,13 @@
 - Contract ETH balance >= curve reserve + creator fees + protocol fees + all unclaimed holder dividends (within dust).
 - Every buy and sell is bounded by user-supplied slippage limits.
 
+## Input guards
+- The factory rejects a zero treasury address at deploy time.
+- Name is 1–48 bytes, symbol is 1–12 bytes, metadata URI is at most 512 bytes.
+- Supply is 1M–1T tokens, starting virtual ETH is 0.01–1,000, vesting is at least 7 days.
+- Airdrop roots must be non-zero and can be set only once; zero-amount claims revert.
+- Fee claims emit `CreatorFeesClaimed` and `ProtocolFeesClaimed` for off-chain accounting.
+
 ## Known risks
 - **Penalty blending:** the early-sell clock follows transfers as a balance-weighted average, so a fresh wallet inherits the sender's clock. Someone can still dilute it by sending fresh tokens to a wallet that holds a large old balance (they pay the blended penalty, not the full one).
 - **Creator can be a contract** that reverts on ETH receipt; this only blocks its own fee claims.

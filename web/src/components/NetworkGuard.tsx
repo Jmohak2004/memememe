@@ -5,7 +5,7 @@ import { FACTORIES } from "../lib/config";
 export function NetworkGuard() {
   const { isConnected, chainId } = useAccount();
   const { chains, switchChain, isPending } = useSwitchChain();
-  if (!isConnected || (chainId !== undefined && chainId in FACTORIES)) return null;
+  if (!isConnected || (chainId !== undefined && FACTORIES[chainId])) return null;
   return (
     <div className="faucet" style={{ background: "var(--pink)" }}>
       🛰️ Wrong network. Switch to:
