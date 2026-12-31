@@ -75,6 +75,7 @@ contract CreatorToken is ERC20, ReentrancyGuard {
     error ZeroAmount();
     error CurveFull();
     error RootAlreadySet();
+    error ZeroRoot();
     error BadProof();
     error AlreadyClaimed();
     error AirdropCapExceeded();
@@ -306,6 +307,7 @@ contract CreatorToken is ERC20, ReentrancyGuard {
 
     function setAirdropRoot(bytes32 root) external {
         if (msg.sender != creator) revert NotCreator();
+        if (root == bytes32(0)) revert ZeroRoot();
         if (airdropRoot != bytes32(0)) revert RootAlreadySet();
         airdropRoot = root;
         emit AirdropRootSet(root);
