@@ -22,6 +22,14 @@ describe("CreatorTokenFactory admin", () => {
     const F = await ethers.getContractFactory("CreatorTokenFactory");
     await expect(F.deploy(ethers.ZeroAddress, 0)).to.be.revertedWithCustomError(F, "ZeroAddress");
   });
+  it("caps metadata URI length", async () => {
+    const { f, creator } = await deploy();
+    const long = "ipfs://" + "a".repeat(513);
+    await expect(f.connect(creator).createToken("A", "A", ethers.parseEther("1000000"), ethers.parseEther("1"), 7 * 86400, long))
+      .to.be.revertedWithCustomError(f, "BadParams");
+    await f.connect(creator).createToken("A", "A", ethers.parseEther("1000000"), ethers.parseEther("1"), 7 * 86400, long.slice(0, 512));
+    expect(await f.allTokensLength()).to.equal(1);
+  });
   it("paginates getTokens", async () => {
     const { f, creator } = await deploy();
     for (let i = 0; i < 5; i++) await f.connect(creator).createToken(`T${i}`, `T${i}`, ethers.parseEther("1000000"), ethers.parseEther("1"), 7 * 86400, "");

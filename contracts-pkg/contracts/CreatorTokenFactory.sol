@@ -12,6 +12,7 @@ contract CreatorTokenFactory is Ownable {
     uint256 public constant MIN_VETH = 0.01 ether;
     uint256 public constant MAX_VETH = 1_000 ether;
     uint256 public constant MIN_VEST = 7 days;
+    uint256 public constant MAX_METADATA_URI_LENGTH = 512;
 
     address public treasury;
     uint256 public launchFee;
@@ -52,6 +53,7 @@ contract CreatorTokenFactory is Ownable {
             bytes(name).length == 0 || bytes(name).length > 48 || bytes(symbol).length == 0
                 || bytes(symbol).length > 12 || maxSupply < MIN_SUPPLY || maxSupply > MAX_SUPPLY || vEth0 < MIN_VETH
                 || vEth0 > MAX_VETH || vestDuration < MIN_VEST
+                || bytes(metadataURI).length > MAX_METADATA_URI_LENGTH
         ) revert BadParams();
 
         token = address(
