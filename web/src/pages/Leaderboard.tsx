@@ -28,8 +28,9 @@ export default function Leaderboard() {
     t, sym: data?.[i * 4]?.result as string, paid: (data?.[i * 4 + 1]?.result ?? 0n) as bigint,
     sold: (data?.[i * 4 + 2]?.result ?? 0n) as bigint, curve: (data?.[i * 4 + 3]?.result ?? 1n) as bigint,
   }));
-  const byPaid = [...rows].sort((a, b) => (b.paid > a.paid ? 1 : -1)).slice(0, 10);
-  const byFill = [...rows].sort((a, b) => Number((b.sold * 10000n) / b.curve) - Number((a.sold * 10000n) / a.curve)).slice(0, 10);
+  const fillBps = (r: (typeof rows)[number]) => (r.curve > 0n ? Number((r.sold * 10000n) / r.curve) : 0);
+  const byPaid = [...rows].sort((a, b) => (b.paid > a.paid ? 1 : b.paid < a.paid ? -1 : fillBps(b) - fillBps(a))).slice(0, 10);
+  const byFill = [...rows].sort((a, b) => fillBps(b) - fillBps(a) || (b.paid > a.paid ? 1 : b.paid < a.paid ? -1 : 0)).slice(0, 10);
 
   const Board = ({ title, items, val }: { title: string; items: typeof rows; val: (r: (typeof rows)[0]) => string }) => (
     <section className="panel">
