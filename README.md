@@ -28,6 +28,29 @@ npm i --legacy-peer-deps && npm run dev
 ```
 Faucets: Sepolia (Google Cloud / Alchemy), Base Sepolia (Coinbase CDP / Alchemy); links shown in-app.
 
+## Configuration
+`contracts-pkg/.env`
+| Variable | Used by | Meaning |
+|---|---|---|
+| `DEPLOYER_PRIVATE_KEY` | deploy, verify | Testnet key. Never commit it. |
+| `TREASURY_ADDRESS` | deploy | Protocol fee recipient. Defaults to the deployer. |
+| `SEPOLIA_RPC_URL` | deploy | Optional custom Sepolia RPC. |
+| `BASE_SEPOLIA_RPC_URL` | deploy | Optional custom Base Sepolia RPC. |
+| `ETHERSCAN_API_KEY` | verify | One Etherscan key for both explorers. |
+| `REPORT_GAS` | tests | Set to `true` to print a gas report. |
+
+`web/.env`
+| Variable | Meaning |
+|---|---|
+| `VITE_FACTORY_SEPOLIA` | Factory address on Ethereum Sepolia. |
+| `VITE_FACTORY_BASE_SEPOLIA` | Factory address on Base Sepolia. |
+| `VITE_FACTORY_LOCAL` | Factory address on local Hardhat (chain 31337). |
+| `VITE_ENABLE_LOCAL` | Set to `true` to add the local Hardhat chain. |
+| `VITE_WALLETCONNECT_PROJECT_ID` | WalletConnect cloud project id. |
+| `VITE_PINATA_JWT` | Pinata key for airdrop list pinning. Optional. Exposed to the browser. |
+
+Malformed factory addresses are ignored and treated as not configured.
+
 ## Local end-to-end testing (no keys needed)
 ```bash
 cd contracts-pkg && npx hardhat node                                   # terminal 1
