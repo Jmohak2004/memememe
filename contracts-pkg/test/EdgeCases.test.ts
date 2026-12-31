@@ -33,9 +33,14 @@ describe("edge cases", () => {
     const { t, a, treasury, creator } = await setup();
     await t.connect(a).buy(0, { value: ethers.parseEther("1") });
     const pf = await t.protocolFees();
-    await expect(t.claimProtocolFees()).to.changeEtherBalance(treasury, pf);
+    const ptx = await t.claimProtocolFees();
+    await expect(ptx).to.emit(t, "ProtocolFeesClaimed").withArgs(treasury.address, pf);
+    await expect(ptx).to.changeEtherBalance(treasury, pf);
     await expect(t.claimProtocolFees()).to.be.revertedWithCustomError(t, "ZeroAmount");
-    await expect(t.claimCreatorFees()).to.changeEtherBalance(creator, await t.creatorFees());
+    const cf = await t.creatorFees();
+    const ctx = await t.claimCreatorFees();
+    await expect(ctx).to.emit(t, "CreatorFeesClaimed").withArgs(creator.address, cf);
+    await expect(ctx).to.changeEtherBalance(creator, cf);
   });
   it("penalty decays linearly to zero", async () => {
     const { t, a } = await setup();

@@ -70,6 +70,8 @@ contract CreatorToken is ERC20, ReentrancyGuard {
     event AirdropRootSet(bytes32 root);
     event AirdropClaimed(address indexed account, uint256 amount);
     event MetadataUpdated(string uri);
+    event CreatorFeesClaimed(address indexed creator, uint256 amount);
+    event ProtocolFeesClaimed(address indexed treasury, uint256 amount);
 
     error NotCreator();
     error Slippage();
@@ -281,6 +283,7 @@ contract CreatorToken is ERC20, ReentrancyGuard {
         if (a == 0) revert ZeroAmount();
         creatorFees = 0;
         _send(creator, a);
+        emit CreatorFeesClaimed(creator, a);
     }
 
     function claimProtocolFees() external nonReentrant {
@@ -288,6 +291,7 @@ contract CreatorToken is ERC20, ReentrancyGuard {
         if (a == 0) revert ZeroAmount();
         protocolFees = 0;
         _send(protocol, a);
+        emit ProtocolFeesClaimed(protocol, a);
     }
 
     function vestedAmount() public view returns (uint256) {
