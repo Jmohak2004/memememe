@@ -84,6 +84,15 @@ contract CreatorTokenFactory is Ownable {
         for (uint256 i = offset; i < end; i++) out[i - offset] = allTokens[i];
     }
 
+    /// @notice Paginated list of tokens launched by one creator, newest first.
+    function getTokensByCreator(address creator, uint256 offset, uint256 limit) external view returns (address[] memory out) {
+        uint256 n = _byCreator[creator].length;
+        if (offset >= n || limit == 0) return out;
+        uint256 count = n - offset < limit ? n - offset : limit;
+        out = new address[](count);
+        for (uint256 i; i < count; i++) out[i] = _byCreator[creator][n - 1 - offset - i];
+    }
+
     function setTreasury(address t) external onlyOwner {
         require(t != address(0), "zero");
         treasury = t;

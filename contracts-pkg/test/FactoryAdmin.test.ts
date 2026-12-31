@@ -29,4 +29,16 @@ describe("CreatorTokenFactory admin", () => {
     expect((await f.getTokens(3, 10)).length).to.equal(2);
     expect((await f.getTokens(9, 10)).length).to.equal(0);
   });
+  it("paginates a creator's tokens newest first", async () => {
+    const { f, creator } = await deploy();
+    for (let i = 0; i < 4; i++) await f.connect(creator).createToken(`C${i}`, `C${i}`, ethers.parseEther("1000000"), ethers.parseEther("1"), 7 * 86400, "");
+    const all = await f.getTokensByCreator(creator.address, 0, 10);
+    expect(all.length).to.equal(4);
+    expect(all[0]).to.equal(await f.allTokens(3));
+    expect(all[3]).to.equal(await f.allTokens(0));
+    const page = await f.getTokensByCreator(creator.address, 1, 2);
+    expect(page).to.deep.equal([await f.allTokens(2), await f.allTokens(1)]);
+    expect((await f.getTokensByCreator(creator.address, 9, 2)).length).to.equal(0);
+    expect((await f.getTokensByCreator(creator.address, 0, 0)).length).to.equal(0);
+  });
 });
